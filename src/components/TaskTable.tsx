@@ -61,60 +61,113 @@ interface TaskTitleInputProps {
   setEditingTaskId: (id: string | null) => void;
 }
 
+// Toque no título expande/recolhe o texto; o lápis abre a edição em um textarea
+// que cresce com o conteúdo, para o título aparecer inteiro.
 const TaskTitleInput = ({ task, saveTaskField, editingTaskId, setEditingTaskId }: TaskTitleInputProps) => {
   const [value, setValue] = useState(task.title);
+  const [expanded, setExpanded] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const cancelRef = useRef(false);
   const isEditing = editingTaskId === task.id;
+  const hasTitle = task.title.trim().length > 0;
 
   useEffect(() => {
     setValue(task.title);
   }, [task.title]);
 
+  // Ao entrar em edição, foca o campo com o cursor no final do texto.
+  useEffect(() => {
+    if (!isEditing) return;
+    const el = textareaRef.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [isEditing]);
+
+  // Ajusta a altura do textarea ao conteúdo.
+  useEffect(() => {
+    if (!isEditing) return;
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [isEditing, value]);
+
   const handleSave = () => {
+    if (cancelRef.current) {
+      cancelRef.current = false;
+      setValue(task.title);
+      setEditingTaskId(null);
+      return;
+    }
     if (value !== task.title) {
       saveTaskField(task.id, { title: value });
     }
     setEditingTaskId(null);
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Escape") {
-      setValue(task.title);
-      setEditingTaskId(null);
+      cancelRef.current = true;
       e.currentTarget.blur();
     }
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       e.currentTarget.blur();
     }
   };
 
-  return (
-    <div className="w-full min-w-0 flex-1 flex items-center relative group">
-      <input
-        type="text"
-        value={value}
-        title={value}
-        placeholder="Escreva uma tarefa..."
-        onFocus={() => setEditingTaskId(task.id)}
-        onBlur={handleSave}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={handleKeyDown}
-        className={`w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-base md:text-sm outline-none transition-colors hover:bg-[var(--bg-soft)] focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)] focus:bg-[var(--bg-panel)] truncate ${
-          task.isCompleted ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]"
-        }`}
-      />
-      {isEditing && (
+  const textTone = task.isCompleted ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]";
+
+  if (isEditing) {
+    return (
+      <div className="flex w-full min-w-0 flex-1 flex-col items-end gap-1.5 py-1">
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={value}
+          placeholder="Escreva uma tarefa..."
+          aria-label="Título da tarefa"
+          onBlur={handleSave}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className={`block w-full resize-none overflow-hidden rounded-md border border-[var(--brand)] bg-[var(--bg-panel)] px-2 py-1.5 text-base md:text-sm leading-snug outline-none ring-1 ring-[var(--brand)] ${textTone}`}
+        />
         <button
           type="button"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            handleSave();
-          }}
-          className="absolute right-1 inline-flex items-center justify-center shrink-0 rounded-md bg-[var(--brand)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[var(--brand-strong)] transition-colors shadow-sm"
+          // Mantém o foco no textarea; o blur dispara o salvamento uma única vez.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => textareaRef.current?.blur()}
+          className="inline-flex shrink-0 items-center justify-center rounded-md bg-[var(--brand)] px-2.5 py-1 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[var(--brand-strong)]"
         >
           Salvar
         </button>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex w-full min-w-0 flex-1 items-center gap-0.5">
+      <button
+        type="button"
+        onClick={() => (hasTitle ? setExpanded((prev) => !prev) : setEditingTaskId(task.id))}
+        aria-expanded={hasTitle ? expanded : undefined}
+        title={expanded ? "Recolher título" : "Ver título completo"}
+        className={`min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-base md:text-sm leading-snug transition-colors hover:bg-[var(--bg-soft)] ${
+          expanded ? "whitespace-normal break-words" : "truncate"
+        } ${textTone}`}
+      >
+        {hasTitle ? task.title : <span className="text-[var(--text-faint)]">Escreva uma tarefa...</span>}
+      </button>
+      <button
+        type="button"
+        onClick={() => setEditingTaskId(task.id)}
+        aria-label="Editar título"
+        title="Editar título"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-faint)] transition-colors hover:bg-[var(--bg-soft-strong)] hover:text-[var(--text-secondary)] md:h-6 md:w-6"
+      >
+        <Pencil className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 };
