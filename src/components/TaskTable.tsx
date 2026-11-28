@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import {
   AlertCircle,
@@ -23,6 +23,8 @@ import { getOptionTone, OPTION_TONE_CLASSES } from "../lib/optionTone";
 import { NARROW_SCREEN_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import DatePickerField from "./DatePickerField";
 import TaskNotePopover from "./TaskNotePopover";
+import TaskTitleEditSheet from "./TaskTitleEditSheet";
+import { useTitleWrapPreference } from "../hooks/useTitleWrapPreference";
 import { getDueDateStatus, getRelativeDueDateLabel } from "../lib/taskUtils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -54,121 +56,30 @@ export type TaskTableTreeNode = TaskTableTask & {
   subRows: TaskTableTreeNode[];
 };
 
-interface TaskTitleInputProps {
+interface TaskTitleButtonProps {
   task: TaskTableTask;
-  saveTaskField: (taskId: string, updates: { title?: string }) => void;
-  editingTaskId: string | null;
-  setEditingTaskId: (id: string | null) => void;
+  wrapTitles: boolean;
+  onEdit: (taskId: string) => void;
 }
 
-// Toque no título expande/recolhe o texto; o lápis abre a edição em um textarea
-// que cresce com o conteúdo, para o título aparecer inteiro.
-const TaskTitleInput = ({ task, saveTaskField, editingTaskId, setEditingTaskId }: TaskTitleInputProps) => {
-  const [value, setValue] = useState(task.title);
-  const [expanded, setExpanded] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const cancelRef = useRef(false);
-  const isEditing = editingTaskId === task.id;
+// Mostra o título em uma linha ou em até 3 linhas, conforme a preferência do usuário.
+// Tocar abre o box de edição, que mostra o texto completo nos dois modos.
+const TaskTitleButton = ({ task, wrapTitles, onEdit }: TaskTitleButtonProps) => {
   const hasTitle = task.title.trim().length > 0;
-
-  useEffect(() => {
-    setValue(task.title);
-  }, [task.title]);
-
-  // Ao entrar em edição, foca o campo com o cursor no final do texto.
-  useEffect(() => {
-    if (!isEditing) return;
-    const el = textareaRef.current;
-    if (!el) return;
-    el.focus();
-    el.setSelectionRange(el.value.length, el.value.length);
-  }, [isEditing]);
-
-  // Ajusta a altura do textarea ao conteúdo.
-  useEffect(() => {
-    if (!isEditing) return;
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [isEditing, value]);
-
-  const handleSave = () => {
-    if (cancelRef.current) {
-      cancelRef.current = false;
-      setValue(task.title);
-      setEditingTaskId(null);
-      return;
-    }
-    if (value !== task.title) {
-      saveTaskField(task.id, { title: value });
-    }
-    setEditingTaskId(null);
-  };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Escape") {
-      cancelRef.current = true;
-      e.currentTarget.blur();
-    }
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      e.currentTarget.blur();
-    }
-  };
-
-  const textTone = task.isCompleted ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]";
-
-  if (isEditing) {
-    return (
-      <div className="flex w-full min-w-0 flex-1 flex-col items-end gap-1.5 py-1">
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={value}
-          placeholder="Escreva uma tarefa..."
-          aria-label="Título da tarefa"
-          onBlur={handleSave}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className={`block w-full resize-none overflow-hidden rounded-md border border-[var(--brand)] bg-[var(--bg-panel)] px-2 py-1.5 text-base md:text-sm leading-snug outline-none ring-1 ring-[var(--brand)] ${textTone}`}
-        />
-        <button
-          type="button"
-          // Mantém o foco no textarea; o blur dispara o salvamento uma única vez.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => textareaRef.current?.blur()}
-          className="inline-flex shrink-0 items-center justify-center rounded-md bg-[var(--brand)] px-2.5 py-1 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[var(--brand-strong)]"
-        >
-          Salvar
-        </button>
-      </div>
-    );
-  }
+  const tone = task.isCompleted ? "text-[var(--text-muted)] line-through" : "text-[var(--text-primary)]";
 
   return (
-    <div className="flex w-full min-w-0 flex-1 items-center gap-0.5">
-      <button
-        type="button"
-        onClick={() => (hasTitle ? setExpanded((prev) => !prev) : setEditingTaskId(task.id))}
-        aria-expanded={hasTitle ? expanded : undefined}
-        title={expanded ? "Recolher título" : "Ver título completo"}
-        className={`min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-base md:text-sm leading-snug transition-colors hover:bg-[var(--bg-soft)] ${
-          expanded ? "whitespace-normal break-words" : "truncate"
-        } ${textTone}`}
-      >
-        {hasTitle ? task.title : <span className="text-[var(--text-faint)]">Escreva uma tarefa...</span>}
-      </button>
-      <button
-        type="button"
-        onClick={() => setEditingTaskId(task.id)}
-        aria-label="Editar título"
-        title="Editar título"
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-faint)] transition-colors hover:bg-[var(--bg-soft-strong)] hover:text-[var(--text-secondary)] md:h-6 md:w-6"
-      >
-        <Pencil className="h-3.5 w-3.5" />
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={() => onEdit(task.id)}
+      aria-haspopup="dialog"
+      className={`min-w-0 flex-1 rounded-md px-2 py-1.5 text-left text-base leading-snug transition-colors hover:bg-[var(--bg-soft)] md:text-sm ${
+        // Largura mínima evita o título quebrar letra por letra quando há ícones ao lado.
+        wrapTitles ? "line-clamp-3 min-w-[6rem] break-words" : "truncate"
+      } ${tone}`}
+    >
+      {hasTitle ? task.title : <span className="text-[var(--text-faint)]">Escreva uma tarefa...</span>}
+    </button>
   );
 };
 
@@ -376,6 +287,7 @@ const TaskTable = ({
 }: TaskTableProps) => {
   const location = useLocation();
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [wrapTitles, setWrapTitles] = useTitleWrapPreference();
 
   const [statusFilter, setStatusFilter] = useState<TaskStatusFilter>(DEFAULT_STATUS_FILTER);
   const [projectSelectVersion, setProjectSelectVersion] = useState<Record<string, number>>({});
@@ -670,13 +582,8 @@ const TaskTable = ({
               </div>
 
               <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden w-full">
-                <div className="flex items-center gap-2 min-w-0 w-full">
-                  <TaskTitleInput
-                    task={task}
-                    saveTaskField={saveTaskField}
-                    editingTaskId={editingTaskId}
-                    setEditingTaskId={setEditingTaskId}
-                  />
+                <div className={`flex items-center gap-2 min-w-0 w-full ${wrapTitles ? "flex-wrap" : ""}`}>
+                  <TaskTitleButton task={task} wrapTitles={wrapTitles} onEdit={setEditingTaskId} />
                   <TaskNotePopover
                     taskId={task.id}
                     taskTitle={task.title}
@@ -917,7 +824,7 @@ const TaskTable = ({
     getTaskProjects,
     toggleTaskCompletion,
     projectSelectVersion,
-    editingTaskId,
+    wrapTitles,
     updateTaskInline,
     updateTaskTitle,
     updateTaskDueDate,
@@ -1101,7 +1008,7 @@ const TaskTable = ({
                 <button
                   type="button"
                   className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)]"
-                  title="Escolher colunas visíveis"
+                  title="Colunas e exibição"
                 >
                   <Columns3 className="h-4 w-4" />
                   <span className="hidden sm:inline">Colunas</span>
@@ -1114,6 +1021,13 @@ const TaskTable = ({
               </PopoverTrigger>
               <PopoverContent align="end" className="w-60 p-2">
                 <p className="px-2 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                  Títulos
+                </p>
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-soft)]">
+                  <Checkbox checked={wrapTitles} onCheckedChange={(checked) => setWrapTitles(checked === true)} />
+                  <span>Quebrar títulos longos</span>
+                </label>
+                <p className="px-2 pb-2 pt-3 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   Colunas visíveis
                 </p>
                 <div className="flex flex-col">
@@ -1241,6 +1155,11 @@ const TaskTable = ({
           <Plus className="h-5 w-5" />
         </button>
       )}
+      <TaskTitleEditSheet
+        task={editingTaskId ? (visibleTasks.find((task) => task.id === editingTaskId) ?? null) : null}
+        onSave={(taskId, title) => saveTaskField(taskId, { title })}
+        onClose={() => setEditingTaskId(null)}
+      />
     </div>
   );
 };
