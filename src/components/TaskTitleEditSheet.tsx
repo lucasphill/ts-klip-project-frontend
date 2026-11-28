@@ -7,7 +7,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { useKeyboardViewport } from "../hooks/useKeyboardViewport";
+import { useBottomSheetKeyboardStyle } from "../hooks/useBottomSheetKeyboardStyle";
 
 type TaskTitleEditSheetProps = {
   /** Tarefa em edição; null mantém o box fechado. */
@@ -26,7 +26,7 @@ const TaskTitleEditSheet = ({ task, onSave, onClose }: TaskTitleEditSheetProps) 
   const [shownTask, setShownTask] = useState(task);
   const [draft, setDraft] = useState(task?.title ?? "");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const keyboard = useKeyboardViewport(isOpen);
+  const keyboardStyle = useBottomSheetKeyboardStyle(isOpen);
 
   useEffect(() => {
     if (!task) return;
@@ -48,14 +48,6 @@ const TaskTitleEditSheet = ({ task, onSave, onClose }: TaskTitleEditSheetProps) 
       save();
     }
   };
-
-  // O teclado cobre a página no iOS: sobe o box para ficar logo acima dele.
-  const keyboardStyle = keyboard
-    ? {
-        bottom: Math.max(0, window.innerHeight - keyboard.top - keyboard.height),
-        maxHeight: keyboard.height - 16,
-      }
-    : undefined;
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
