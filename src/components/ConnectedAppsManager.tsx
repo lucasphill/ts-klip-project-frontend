@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type FC } from "react";
 import { toast } from "sonner";
-import { Link2Off, PlugZap } from "lucide-react";
+import { Copy, Link2Off, PlugZap } from "lucide-react";
 import { oauthApi, type OAuthConnectionDto } from "../services/api";
 import { errorMessage } from "../services/gatewayError";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { Button } from "./ui/button";
+
+const MCP_URL = "https://api.klip.app.br/mcp";
 
 interface Props {
   isOpen?: boolean;
@@ -24,6 +26,15 @@ const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} })
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const copyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_URL);
+      toast.success("URL copiada");
+    } catch {
+      toast.error("Não foi possível copiar a URL");
+    }
+  };
 
   const revoke = async (app: OAuthConnectionDto) => {
     try {
@@ -45,7 +56,7 @@ const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} })
     >
       {apps.length === 0 ? (
         <p className="text-sm text-[var(--text-muted)]">
-          Nenhum app conectado. No Claude, adicione um conector personalizado com a URL do servidor MCP do Klip.
+          Nenhum app conectado. Você pode conectar o Klip pelo Claude ou pelo ChatGPT, seguindo as instruções abaixo.
         </p>
       ) : (
         <ul className="divide-y divide-[var(--border-subtle)]">
@@ -59,6 +70,39 @@ const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} })
           ))}
         </ul>
       )}
+
+      <div className="mt-5 space-y-4 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-muted)]">
+        <div>
+          <p className="font-medium text-[var(--text-primary)]">URL do servidor MCP</p>
+          <div className="mt-1 flex items-center gap-2">
+            <code className="rounded bg-[var(--bg-subtle,transparent)] px-2 py-1 text-xs text-[var(--text-primary)]">{MCP_URL}</code>
+            <Button variant="outline" size="sm" onClick={() => void copyUrl()}>
+              <Copy size={14} /> Copiar
+            </Button>
+          </div>
+        </div>
+        <div>
+          <p className="font-medium text-[var(--text-primary)]">No Claude</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>Abra <strong>Configurações → Conectores → Adicionar conector personalizado</strong>.</li>
+            <li>Informe um nome (ex.: Klip) e a URL acima.</li>
+            <li>Em <em>Configurações avançadas</em>, deixe <strong>ID e segredo do cliente OAuth em branco</strong>: o Klip registra o cliente automaticamente.</li>
+            <li>Clique em <strong>Adicionar</strong> e depois em <strong>Conectar</strong>. Você será levado ao Klip para permitir o acesso.</li>
+          </ol>
+        </div>
+        <div>
+          <p className="font-medium text-[var(--text-primary)]">No ChatGPT</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>Abra <strong>Configurações → Apps e conectores → Avançado</strong> e ative o <strong>Modo desenvolvedor</strong> (o nome exato varia conforme o plano).</li>
+            <li>Crie um novo app/conector, informe um nome e a URL acima.</li>
+            <li>Em <strong>Autenticação</strong>, escolha <strong>OAuth</strong>. Se pedir ID/segredo do cliente, deixe em branco para usar o registro automático.</li>
+            <li>Marque a confirmação de que confia no aplicativo, salve e conecte. Autorize o acesso no Klip.</li>
+          </ol>
+        </div>
+        <p className="text-xs">
+          O acesso pode ser revogado a qualquer momento nesta seção. As opções exatas podem mudar nos aplicativos; se algo não aparecer, procure por &quot;conector personalizado&quot; ou &quot;MCP&quot;.
+        </p>
+      </div>
     </CollapsibleSection>
   );
 };
