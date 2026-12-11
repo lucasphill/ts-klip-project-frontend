@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FC } from "react";
 import { toast } from "sonner";
-import { Copy, Link2Off, PlugZap } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Link2Off, PlugZap } from "lucide-react";
 import { oauthApi, type OAuthConnectionDto } from "../services/api";
 import { errorMessage } from "../services/gatewayError";
 import { CollapsibleSection } from "./CollapsibleSection";
@@ -14,7 +14,8 @@ interface Props {
 }
 
 /** Lista os apps (ex.: conector do Claude) autorizados via OAuth e permite revogar o acesso. */
-const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} }) => {
+const ConnectedAppsManager: FC<Props> = ({ isOpen = false, onToggle = () => {} }) => {
+  const [showInstructions, setShowInstructions] = useState(false);
   const [apps, setApps] = useState<OAuthConnectionDto[]>([]);
 
   const load = useCallback(async () => {
@@ -71,7 +72,19 @@ const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} })
         </ul>
       )}
 
-      <div className="mt-5 space-y-4 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-muted)]">
+      <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+        <button
+          type="button"
+          onClick={() => setShowInstructions((prev) => !prev)}
+          aria-expanded={showInstructions}
+          className="flex w-full items-center justify-between text-left text-sm font-medium text-[var(--text-primary)]"
+        >
+          Como conectar o Klip ao Claude ou ao ChatGPT
+          {showInstructions ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+      </div>
+      {showInstructions && (
+      <div className="mt-4 space-y-4 text-sm text-[var(--text-muted)]">
         <div>
           <p className="font-medium text-[var(--text-primary)]">URL do servidor MCP</p>
           <div className="mt-1 flex items-center gap-2">
@@ -103,6 +116,7 @@ const ConnectedAppsManager: FC<Props> = ({ isOpen = true, onToggle = () => {} })
           O acesso pode ser revogado a qualquer momento nesta seção. As opções exatas podem mudar nos aplicativos; se algo não aparecer, procure por &quot;conector personalizado&quot; ou &quot;MCP&quot;.
         </p>
       </div>
+      )}
     </CollapsibleSection>
   );
 };
