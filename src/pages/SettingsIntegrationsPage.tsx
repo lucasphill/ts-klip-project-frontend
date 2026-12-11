@@ -6,8 +6,8 @@ import ConnectedAppsManager from "../components/ConnectedAppsManager";
 import CalendarFeedIntegration from "../components/CalendarFeedIntegration";
 
 const SettingsIntegrationsPage: FC = () => {
-  const [isMcpOpen, setIsMcpOpen] = useState<boolean>(true);
-  const [isAppsOpen, setIsAppsOpen] = useState<boolean>(true);
+  const [isMcpOpen, setIsMcpOpen] = useState<boolean>(false);
+  const [isAppsOpen, setIsAppsOpen] = useState<boolean>(false);
   const [isCalendarFeedOpen, setIsCalendarFeedOpen] = useState<boolean>(true);
 
   return (
