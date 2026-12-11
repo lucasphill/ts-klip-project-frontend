@@ -72,8 +72,6 @@ export interface GetTasksDto {
   parent_task_id?: string | null;
   title: string;
   createdAt?: string;
-  googleCalendarEventId?: string | null;
-  google_calendar_event_id?: string | null;
 }
 
 export interface GetTasksWithCustomFieldsDto extends GetTasksDto  {
@@ -122,14 +120,17 @@ export interface GetApiKeyDto {
   createdAt: string;
 }
 
-export interface GoogleCalendarStatusDto {
-  isConnected: boolean;
-  accountEmail: string | null;
-  connectedAtUtc: string | null;
+export interface CalendarFeedStatusDto {
+  isEnabled: boolean;
+  includeNotes: boolean;
+  createdAtUtc: string | null;
+  tokenRotatedAtUtc: string | null;
 }
 
-export interface GoogleAuthUrlResponseDto {
-  authUrl: string;
+/** Só vem ao gerar ou trocar o link: o token não pode ser recuperado depois. */
+export interface CalendarFeedLinkDto extends CalendarFeedStatusDto {
+  feedUrl: string;
+  webcalUrl: string;
 }
 
 export interface DeleteCompletedTasksResponseDto {

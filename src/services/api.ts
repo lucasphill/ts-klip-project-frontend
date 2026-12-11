@@ -14,8 +14,8 @@ import type {
   GetProjectsDto,
   GetTasksDto,
   GetTasksWithCustomFieldsDto,
-  GoogleAuthUrlResponseDto,
-  GoogleCalendarStatusDto,
+  CalendarFeedLinkDto,
+  CalendarFeedStatusDto,
   HealthResponseDto,
   ReorderProjectGroupsDto,
   ResponseModelDto,
@@ -288,30 +288,22 @@ export const apiKeysApi = {
   },
 };
 
-export const googleCalendarApi = {
+export const calendarFeedApi = {
   getStatus: async () => {
-    const response = await api.get<ResponseModelDto<GoogleCalendarStatusDto>>(
-      '/Integrations/GoogleCalendar/status'
-    );
+    const response = await api.get<ResponseModelDto<CalendarFeedStatusDto>>('/CalendarFeed');
     return response.data;
   },
-  getAuthUrl: async () => {
-    const response = await api.get<ResponseModelDto<GoogleAuthUrlResponseDto>>(
-      '/Integrations/GoogleCalendar/auth-url'
-    );
+  /** Gera o link; se já existir, troca o token e invalida o antigo. */
+  generateOrRotate: async () => {
+    const response = await api.post<ResponseModelDto<CalendarFeedLinkDto>>('/CalendarFeed');
     return response.data;
   },
-  handleCallback: async (params: { code?: string; state?: string; error?: string }) => {
-    const response = await api.get<ResponseModelDto<unknown>>(
-      '/Integrations/GoogleCalendar/callback',
-      { params }
-    );
+  updateSettings: async (includeNotes: boolean) => {
+    const response = await api.put<ResponseModelDto<CalendarFeedStatusDto>>('/CalendarFeed/settings', { includeNotes });
     return response.data;
   },
-  disconnect: async () => {
-    const response = await api.delete<ResponseModelDto<boolean>>(
-      '/Integrations/GoogleCalendar'
-    );
+  disable: async () => {
+    const response = await api.delete<ResponseModelDto<boolean>>('/CalendarFeed');
     return response.data;
   },
 };

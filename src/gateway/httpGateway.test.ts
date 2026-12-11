@@ -63,7 +63,6 @@ describe("httpGateway", () => {
         parentTaskId: null,
         projectIds: [P1, P2],
         createdAt: "2026-11-01T09:00:00",
-        googleCalendarEventId: "gcal-123",
         customFields: { Prioridade: "Alta" },
       },
       {
@@ -75,7 +74,6 @@ describe("httpGateway", () => {
         parentTaskId: T1,
         projectIds: [],
         createdAt: "2026-11-02T09:00:00",
-        googleCalendarEventId: null,
         customFields: {},
       },
     ]);
@@ -96,7 +94,6 @@ describe("httpGateway", () => {
     });
     expect(task.id).toBe(T1);
     expect(task.projectIds).toEqual([P1]);
-    expect(task.googleCalendarEventId).toBe("gcal-123");
   });
 
   it("always sends the full task on update, null for cleared fields, and omits projectIds when not given", async () => {

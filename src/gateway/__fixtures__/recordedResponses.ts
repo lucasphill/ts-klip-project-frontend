@@ -46,7 +46,6 @@ export const recorded = {
         isCompleted: false,
         parentTaskId: null,
         createdAt: "2026-11-01T09:00:00",
-        googleCalendarEventId: "gcal-123",
         projectIds: [P1, P2],
       },
       {
@@ -57,7 +56,6 @@ export const recorded = {
         isCompleted: true,
         parentTaskId: T1,
         createdAt: "2026-11-02T09:00:00",
-        googleCalendarEventId: null,
         projectIds: [],
       },
     ],
@@ -75,7 +73,6 @@ export const recorded = {
       isCompleted: false,
       parentTaskId: null,
       createdAt: "2026-11-09T14:00:00",
-      googleCalendarEventId: "gcal-123",
       projectIds: [P1],
     },
     message: "Task created",

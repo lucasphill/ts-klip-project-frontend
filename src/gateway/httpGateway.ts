@@ -26,7 +26,6 @@ interface ServerTask {
   parentTaskId?: string | null;
   projectIds?: string[] | null;
   createdAt?: string | null;
-  googleCalendarEventId?: string | null;
   customFields?: Record<string, string> | null;
 }
 
@@ -48,7 +47,6 @@ const toTask = (server: ServerTask): Task => ({
   parentTaskId: server.parentTaskId ?? null,
   projectIds: server.projectIds ?? [],
   createdAt: server.createdAt ?? null,
-  googleCalendarEventId: server.googleCalendarEventId ?? null,
   customFields: { ...(server.customFields ?? {}) },
 });
 
@@ -76,7 +74,7 @@ export const createHttpGateway = (http: AxiosInstance): KlipGateway => {
 
   return {
     async listTasks() {
-      // The custom-fields list lacks createdAt/googleCalendarEventId; /Tasks lacks
+      // The custom-fields list lacks createdAt; /Tasks lacks
       // customFields. Both carry projectIds. Load in parallel and merge by id.
       const [withFields, plain] = await Promise.all([
         unwrap(http.get<Envelope<ServerTask[]>>("/Tasks/with-universal-custom-fields")),
@@ -88,7 +86,6 @@ export const createHttpGateway = (http: AxiosInstance): KlipGateway => {
         return toTask({
           ...task,
           createdAt: extra?.createdAt ?? task.createdAt,
-          googleCalendarEventId: extra?.googleCalendarEventId ?? task.googleCalendarEventId,
         });
       });
     },

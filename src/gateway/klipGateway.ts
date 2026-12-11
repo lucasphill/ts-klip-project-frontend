@@ -23,7 +23,6 @@ export interface Task {
   /** Project membership: the projects this task belongs to. */
   projectIds: string[];
   createdAt: string | null;
-  googleCalendarEventId: string | null;
   /**
    * Universal custom-field values, keyed by field name. The server sends text;
    * values set in this session keep the type the UI gave them.

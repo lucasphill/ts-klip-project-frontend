@@ -39,7 +39,6 @@ interface StoredTask {
   isCompleted: boolean;
   parentTaskId: string | null;
   createdAt: string;
-  googleCalendarEventId: string | null;
 }
 
 export interface MemoryGateway extends KlipGateway {
@@ -77,7 +76,6 @@ export const createMemoryGateway = (seed: MemorySeed = {}): MemoryGateway => {
       isCompleted: task.isCompleted ?? false,
       parentTaskId: task.parentTaskId ?? null,
       createdAt: task.createdAt ?? new Date(0).toISOString(),
-      googleCalendarEventId: task.googleCalendarEventId ?? null,
     });
     for (const projectId of task.projectIds ?? []) links.push({ projectId, taskId: task.id });
   }
@@ -144,7 +142,6 @@ export const createMemoryGateway = (seed: MemorySeed = {}): MemoryGateway => {
     stored.dueDate = body.dueDate;
     stored.isCompleted = body.isCompleted;
     stored.parentTaskId = body.parentTaskId;
-    stored.googleCalendarEventId = body.dueDate ? stored.googleCalendarEventId ?? newId("event") : null;
     return body;
   };
 
@@ -180,7 +177,6 @@ export const createMemoryGateway = (seed: MemorySeed = {}): MemoryGateway => {
           isCompleted: false,
           parentTaskId: null,
           createdAt: new Date().toISOString(),
-          googleCalendarEventId: null,
         };
         const body = write(stored, input);
         tasks.set(stored.id, stored);

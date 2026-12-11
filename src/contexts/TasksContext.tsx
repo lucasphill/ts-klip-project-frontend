@@ -40,7 +40,6 @@ const fromLegacy = (task: LegacyTask): Task => ({
   parentTaskId: task.parentTaskId ?? task.parent_task_id ?? null,
   projectIds: task.projectIds ?? [],
   createdAt: task.createdAt ?? null,
-  googleCalendarEventId: task.googleCalendarEventId ?? task.google_calendar_event_id ?? null,
   customFields: { ...(task.customFields ?? {}) },
 });
 
