@@ -52,7 +52,7 @@ export const TermsOfServicePage: FC = () => {
             .
           </p>
           <p>
-            O serviço destina-se ao gerenciamento de tarefas, projetos, prazos e anotações pessoais ou profissionais por meio de interfaces visuais e integrações autorizadas pelo usuário (como o Model Context Protocol e o Google Calendar).
+            O serviço destina-se ao gerenciamento de tarefas, projetos, prazos e anotações pessoais ou profissionais por meio de interfaces visuais e integrações autorizadas pelo usuário (como o Model Context Protocol e o link de calendário .ics).
           </p>
         </div>
       </section>
@@ -114,11 +114,11 @@ export const TermsOfServicePage: FC = () => {
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#66ACCB]/10 text-[#66ACCB] text-xs font-bold">
             4
           </span>
-          Integrações com Terceiros (Google Calendar, Auth0 e MCP)
+          Integrações com Terceiros (Auth0, MCP e apps de calendário)
         </h2>
         <div className="text-xs sm:text-sm text-[var(--text-secondary)] space-y-3 leading-relaxed">
           <p>
-            O Klip permite a conexão opcional com ferramentas e APIs fornecidas por terceiros, tais como o <strong>Google Calendar</strong> (para sincronização de eventos e prazos) e o <strong>Auth0</strong> (para autenticação de usuários).
+            O Klip permite a conexão opcional com ferramentas e APIs fornecidas por terceiros, tais como o <strong>Auth0</strong> (para autenticação de usuários), clientes do <strong>Model Context Protocol</strong> e apps de calendário que assinam o seu link <strong>.ics</strong> (como Google Agenda ou Calendário do iPhone). Você é responsável por manter o link em sigilo: quem o possuir pode ver suas tarefas com prazo, e você pode trocá-lo ou desativá-lo a qualquer momento.
           </p>
           <p>
             O funcionamento adequado dessas integrações depende da disponibilidade, manutenção e termos de uso dos respectivos provedores. O desenvolvedor do Klip não se responsabiliza por alterações nas políticas de APIs, instabilidades técnicas temporárias ou descontinuações implementadas diretamente por essas plataformas terceiras.

@@ -84,7 +84,7 @@ export const DeleteAccountModal: FC<DeleteAccountModalProps> = ({
             <ul className="list-disc list-inside space-y-1 text-xs text-red-600/90 dark:text-red-400/90 leading-relaxed">
               <li>Todas as suas tarefas, subtarefas e projetos serão apagados.</li>
               <li>Campos customizados e preferências serão removidos.</li>
-              <li>Chaves de API do MCP e tokens do Google Calendar serão revogados.</li>
+              <li>Chaves de API do MCP e o link de calendário (.ics) serão revogados.</li>
               <li>Você perderá acesso imediato e permanente a estes registros.</li>
             </ul>
           </div>

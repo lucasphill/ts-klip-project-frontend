@@ -195,13 +195,4 @@ describe("memoryGateway", () => {
     );
     expect((await gateway.listTasks())[0].isCompleted).toBe(false);
   });
-
-  it("sets a calendar event id when the task has a due date, like the server", async () => {
-    const gateway = createMemoryGateway();
-
-    const task = await gateway.createTask({ title: "Com data", dueDate: "2026-11-10" });
-
-    expect(task.dueDate).toBe("2026-11-10T00:00:00");
-    expect(task.googleCalendarEventId).not.toBeNull();
-  });
 });

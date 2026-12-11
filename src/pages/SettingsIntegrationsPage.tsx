@@ -1,47 +1,14 @@
-import { useEffect, useState, type FC } from "react";
+import { useState, type FC } from "react";
 import { User, SlidersHorizontal, Cpu } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import IntegrationsManager from "../components/IntegrationsManager";
 import ConnectedAppsManager from "../components/ConnectedAppsManager";
-import GoogleCalendarIntegration from "../components/GoogleCalendarIntegration";
-import { googleCalendarApi } from "../services/api";
-import { errorMessage } from "../services/gatewayError";
+import CalendarFeedIntegration from "../components/CalendarFeedIntegration";
 
 const SettingsIntegrationsPage: FC = () => {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-
   const [isMcpOpen, setIsMcpOpen] = useState<boolean>(true);
   const [isAppsOpen, setIsAppsOpen] = useState<boolean>(true);
-  const [isGoogleCalendarOpen, setIsGoogleCalendarOpen] = useState<boolean>(true);
-
-  useEffect(() => {
-    const code = searchParams.get('code');
-    const state = searchParams.get('state') ?? undefined;
-    const error = searchParams.get('error');
-
-    if (error) {
-      toast.error('A autorização com o Google Calendar foi cancelada ou falhou.');
-      navigate('/settings/integrations', { replace: true });
-      return;
-    }
-
-    if (code) {
-      const finalizeOAuth = async () => {
-        try {
-          await googleCalendarApi.handleCallback({ code, state });
-          toast.success('Google Calendar conectado com sucesso!');
-        } catch (err: unknown) {
-          toast.error(errorMessage(err, 'Erro ao finalizar integração com Google Calendar'));
-        } finally {
-          navigate('/settings/integrations', { replace: true });
-        }
-      };
-
-      void finalizeOAuth();
-    }
-  }, [searchParams, navigate]);
+  const [isCalendarFeedOpen, setIsCalendarFeedOpen] = useState<boolean>(true);
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -82,10 +49,10 @@ const SettingsIntegrationsPage: FC = () => {
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-6 py-6">
           <div className="space-y-6">
-            {/* Google Calendar Collapsible Section */}
-            <GoogleCalendarIntegration
-              isOpen={isGoogleCalendarOpen}
-              onToggle={() => setIsGoogleCalendarOpen((prev) => !prev)}
+            {/* Calendar feed (.ics) Collapsible Section */}
+            <CalendarFeedIntegration
+              isOpen={isCalendarFeedOpen}
+              onToggle={() => setIsCalendarFeedOpen((prev) => !prev)}
             />
 
             <ConnectedAppsManager isOpen={isAppsOpen} onToggle={() => setIsAppsOpen((prev) => !prev)} />

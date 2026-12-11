@@ -4,7 +4,7 @@ export interface LegalSection {
   paragraphs: string[];
   bulletPoints?: string[];
   callout?: {
-    type: 'info' | 'warning' | 'google-compliance';
+    type: 'info' | 'warning';
     title?: string;
     text: string;
   };
@@ -28,6 +28,6 @@ export const LEGAL_METADATA = {
   contactEmail: 'contato@klip.app.br',
   backupContactEmail: 'lucasphill.dev@gmail.com',
   developerGithub: 'https://github.com/lucasphill',
-  effectiveDate: '23 de Agosto de 2026',
-  version: '1.0.0',
+  effectiveDate: '11 de Dezembro de 2026',
+  version: '1.1.0',
 } as const;

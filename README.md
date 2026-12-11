@@ -1,6 +1,6 @@
 # Klip — Frontend
 
-Frontend da aplicação **Klip**, um gerenciador de tarefas e projetos pessoal flexível e expansível. O aplicativo combina uma interface visual limpa inspirada no método GTD com a potência do **Model Context Protocol (MCP)** e integração com o **Google Calendar**.
+Frontend da aplicação **Klip**, um gerenciador de tarefas e projetos pessoal flexível e expansível. O aplicativo combina uma interface visual limpa inspirada no método GTD com a potência do **Model Context Protocol (MCP)** e um link de assinatura de calendário (**.ics**) compatível com Google Agenda e iPhone.
 
 Construído com React 19, TypeScript e Vite.
 
@@ -35,16 +35,15 @@ Construído com React 19, TypeScript e Vite.
 
 ### 2. Calendário e Planejamento
 * **Visão Mensal e Semanal**: Navegação intuitiva entre meses e semanas com realce de prazos e eventos.
-* **Integração com Google Calendar**: Sincronização bidirecional de prazos de tarefas diretamente com a agenda do Google via OAuth 2.0.
+* **Link de calendário (.ics)**: Gere um link secreto de assinatura para ver as tarefas com prazo no Google Agenda, no iPhone ou em qualquer app de calendário; troque ou desative o link quando quiser.
 
 ### 3. Integrações & Model Context Protocol (MCP)
 * **Servidor MCP**: Conexão com modelos de linguagem (Claude, Gemini, ChatGPT) para automação de relatórios, standups e gerenciamento de tarefas via linguagem natural.
 * **Gerenciador de Chaves de API**: Criação, revelação segura e revogação de tokens de acesso na área de configurações.
-* **Painel de Integrações em Abas Colapsáveis**: Configuração limpa e isolada para MCP e Google Calendar.
+* **Painel de Integrações em Abas Colapsáveis**: Configuração limpa e isolada para MCP e feed de calendário.
 
 ### 4. Privacidade, Termos Legais & Segurança
 * **Páginas Legais Públicas**: Rotas acessíveis publicamente (sem exigir login) para [Política de Privacidade](/privacy) e [Termos de Serviço](/terms).
-* **Conformidade Google OAuth**: Seção mandatória de *Limited Use* (*Google API Services User Data Policy*), garantindo que dados do calendário não são comercializados, usados para anúncios ou treinamento de IA.
 * **Criptografia**: Dados e tokens persistidos protegidos com criptografia em repouso (*at rest*) e em trânsito (*HTTPS/TLS*).
 * **Auto-serviço de Privacidade**: Desconexão instantânea de integrações e botão de exclusão definitiva de conta nas configurações de perfil.
 

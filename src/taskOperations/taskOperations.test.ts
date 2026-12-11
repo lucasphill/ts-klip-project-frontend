@@ -85,7 +85,6 @@ describe("Task operations", () => {
     if (!result.ok) return;
     const cached = cachedTask(result.task.id);
     expect(cached?.projectIds).toEqual(["p1", "p2"]);
-    expect(cached?.googleCalendarEventId).not.toBeNull();
   });
 
   it("create waits for the server: a failure adds nothing", async () => {
