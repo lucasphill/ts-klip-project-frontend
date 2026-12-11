@@ -3,6 +3,7 @@ import { User, SlidersHorizontal, Cpu } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import IntegrationsManager from "../components/IntegrationsManager";
+import ConnectedAppsManager from "../components/ConnectedAppsManager";
 import GoogleCalendarIntegration from "../components/GoogleCalendarIntegration";
 import { googleCalendarApi } from "../services/api";
 import { errorMessage } from "../services/gatewayError";
@@ -12,6 +13,7 @@ const SettingsIntegrationsPage: FC = () => {
   const navigate = useNavigate();
 
   const [isMcpOpen, setIsMcpOpen] = useState<boolean>(true);
+  const [isAppsOpen, setIsAppsOpen] = useState<boolean>(true);
   const [isGoogleCalendarOpen, setIsGoogleCalendarOpen] = useState<boolean>(true);
 
   useEffect(() => {
@@ -85,6 +87,8 @@ const SettingsIntegrationsPage: FC = () => {
               isOpen={isGoogleCalendarOpen}
               onToggle={() => setIsGoogleCalendarOpen((prev) => !prev)}
             />
+
+            <ConnectedAppsManager isOpen={isAppsOpen} onToggle={() => setIsAppsOpen((prev) => !prev)} />
 
             {/* MCP Servers Collapsible Section */}
             <IntegrationsManager

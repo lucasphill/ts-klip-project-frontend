@@ -324,3 +324,45 @@ export const usersApi = {
 };
 
 export default api;
+
+// ---- OAuth do conector MCP (consentimento e apps conectados) ----
+export interface OAuthAuthorizeParams {
+  responseType: string | null;
+  clientId: string | null;
+  redirectUri: string | null;
+  codeChallenge: string | null;
+  codeChallengeMethod: string | null;
+  state: string | null;
+  scope: string | null;
+  resource: string | null;
+}
+
+export interface OAuthPreviewDto {
+  clientName: string;
+  redirectHost: string;
+  scope: string;
+}
+
+export interface OAuthConnectionDto {
+  clientId: string;
+  clientName: string;
+  connectedAt: string;
+}
+
+export const oauthApi = {
+  preview: async (params: OAuthAuthorizeParams) => {
+    const response = await api.post<OAuthPreviewDto>('/oauth/authorize/preview', params);
+    return response.data;
+  },
+  decide: async (params: OAuthAuthorizeParams, approve: boolean) => {
+    const response = await api.post<{ redirectUrl: string }>('/oauth/authorize/decision', { ...params, approve });
+    return response.data;
+  },
+  connections: async () => {
+    const response = await api.get<OAuthConnectionDto[]>('/oauth/connections');
+    return response.data;
+  },
+  revokeConnection: async (clientId: string) => {
+    await api.delete(`/oauth/connections/${encodeURIComponent(clientId)}`);
+  },
+};
