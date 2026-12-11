@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import Layout from './components/Layout';
@@ -9,6 +9,7 @@ import MonthViewPage from './pages/MonthViewPage';
 import SettingsProfilePage from './pages/SettingsProfilePage';
 import SettingsCustomFieldsPage from './pages/SettingsCustomFieldsPage';
 import SettingsIntegrationsPage from './pages/SettingsIntegrationsPage';
+import OAuthConsentPage from './pages/OAuthConsentPage';
 import LandingPage from './pages/LandingPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
@@ -22,6 +23,8 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { errorMessage } from "./services/gatewayError";
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createAppQueryClient } from './taskOperations/queryClient';
+
+const CONSENT_RESUME_KEY = 'klip:oauth_consent_query';
 
 const BootstrapGate = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated } = useAuth();
@@ -80,6 +83,23 @@ const AuthenticatedApp = () => {
     setLoading(loading, 'auth');
   }, [loading, setLoading]);
 
+  // O login do Auth0 volta para a raiz e perde a query: guarda o pedido de consentimento do conector
+  // MCP antes de redirecionar e retoma depois de autenticar.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (loading) return;
+    if (!isAuthenticated && location.pathname === '/oauth/consent') {
+      sessionStorage.setItem(CONSENT_RESUME_KEY, location.search);
+    } else if (isAuthenticated && location.pathname !== '/oauth/consent') {
+      const saved = sessionStorage.getItem(CONSENT_RESUME_KEY);
+      if (saved) {
+        sessionStorage.removeItem(CONSENT_RESUME_KEY);
+        navigate(`/oauth/consent${saved}`, { replace: true });
+      }
+    }
+  }, [loading, isAuthenticated, location.pathname, location.search, navigate]);
+
   useEffect(() => {
     if (!loading && !isAuthenticated) {
       login();
@@ -125,6 +145,7 @@ const AuthenticatedApp = () => {
             </Layout>
           }
         />
+        <Route path="/oauth/consent" element={<OAuthConsentPage />} />
         <Route
           path="/settings"
           element={
